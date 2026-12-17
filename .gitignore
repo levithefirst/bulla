@@ -7,3 +7,25 @@ cache/
 broadcast/
 dist/
 .DS_Store
+# Hardhat / build outputs
+artifacts/
+typechain-types/
+coverage/
+coverage.json
+*.tsbuildinfo
+# E2E: throwaway local keys and reports (never commit keys)
+e2e/.keys.json
+*.keys.json
+test-results/
+playwright-report/
+deweb-out/
+# Wallet / key material, belt and braces
+*.pem
+*.key
+keystore/
+e2e/.runtime.json
+web/dist-e2e/
+web/dist-shots/
+e2e/.runtime.testnet.json
+e2e/.judge-timing*.json
+web/dist-testnet/
