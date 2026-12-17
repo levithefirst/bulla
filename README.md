@@ -6,7 +6,7 @@ Milestone escrow where your TapeOut circuit is your business account. A freelanc
 
 > **Warnings.** Bulla v2 is **unaudited**. **Whoever holds the TapeOut circuit controls its container and receives future releases. This is not safe if that wallet is stolen.** Paying into the container is opt-in: a container must be opened first (`open()`, 0.08 OKB), releases to an unopened one fall back to the holder, and withdrawing needs the holder to call `execute` with `EXEC_FEE()` attached (`docs/research.md` §9).
 
-Built for the X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026, 23:59 UTC).
+Built for the OKX X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026, 23:59 UTC).
 
 *A bulla was a sealed Mesopotamian clay envelope holding tokens for goods owed, broken open only when the deal completed.*
 
@@ -15,6 +15,8 @@ Built for the X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026, 23:59 U
 - **One-tap demo (testnet), no wallet, about 15 s:** https://try-usebulla.vercel.app
 - **App (mainnet, real USDC):** https://usebulla.vercel.app ; receipt of mainnet demo invoice #1: https://usebulla.vercel.app/#/invoice/1
 - **DeWEB (secondary mirror):** https://1-2-397.tapekit.org/ ; same receipt: https://1-2-397.tapekit.org/#/invoice/1
+- **Demo video:** https://youtu.be/QOdteXYtDZk
+- **Launch post:** https://x.com/levithefirst/status/2125831920734908680
 
 ## Status
 
@@ -30,7 +32,7 @@ Built for the X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026, 23:59 U
 | App (mainnet, real USDC) | https://usebulla.vercel.app ; receipt of mainnet demo invoice #1: https://usebulla.vercel.app/#/invoice/1 |
 | DeWEB publish (secondary mirror) | **live** at https://1-2-397.tapekit.org/ (`1.2.397.tape`, 12 files, 504,497 bytes, 27 SiteRegistry txs + 1 DomainBinding bind, 18 Nov 2026) ; same receipt: https://1-2-397.tapekit.org/#/invoice/1 |
 
-Everything still open is listed in [`docs/HANDOFF.md`](docs/HANDOFF.md). `npm run release:check` fails until it is done.
+Remaining notes are listed in [`docs/HANDOFF.md`](docs/HANDOFF.md). `npm run release:check` passes for xlayerMainnet (checked 17 Dec 2026).
 
 ## Screenshots
 
@@ -159,13 +161,13 @@ X Layer is the core loop: every lock, delivery and release is an X Layer transac
 
 | # | X Layer / OKX / TapeOut feature | What is wired | Where | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **X Layer settlement** (mainnet 196, testnet 1952) | `BullaEscrow` holds funds and state on X Layer; receipts read straight from an X Layer RPC; the judge loop runs on testnet 1952 | `contracts/`, `web/src/config.ts`, `web/src/judge/` | Code and deploy scripts done; v2 deploys pending |
-| 2 | **TapeOut circuit binding** (SPEC B.1 to B.4) | `createInvoice` requires `factory.isCPU(processor)` and `processor.ownerOf(circuitId) == seller`; each release re-reads the holder; receipts show the `<#ID>.2.<cpu>.tape` name and the circuit's on-chain activity (funded invoices only) | `contracts/contracts/BullaEscrow.sol`, `web/src/lib/circuit.ts`, `shared/tapeoutCore.ts` | Wired; official X Layer opener and factory hard-coded for 196; circuit mint pending (human) |
+| 1 | **X Layer settlement** (mainnet 196, testnet 1952) | `BullaEscrow` holds funds and state on X Layer; receipts read straight from an X Layer RPC; the judge loop runs on testnet 1952 | `contracts/`, `web/src/config.ts`, `web/src/judge/` | Done; v2 deployed on mainnet `0x35a7862e64b60857aDd42a8B8621DB8d9b4B5E07` and on testnet |
+| 2 | **TapeOut circuit binding** (SPEC B.1 to B.4) | `createInvoice` requires `factory.isCPU(processor)` and `processor.ownerOf(circuitId) == seller`; each release re-reads the holder; receipts show the `<#ID>.2.<cpu>.tape` name and the circuit's on-chain activity (funded invoices only) | `contracts/contracts/BullaEscrow.sol`, `web/src/lib/circuit.ts`, `shared/tapeoutCore.ts` | Done; official X Layer opener and factory hard-coded for 196; circuit #1 on processor #397 (Tapee, `0x34fd3c870DEd61b264e3E7062163EA4539F79998`) minted and used by mainnet invoice #1 |
 | 3 | **TapeOut container payout** (`opener.accountOf`) | Per-invoice opt-in: releases land in the circuit's ERC-6551 container | same | Wired; opt-in, pays the container only once opened (else the holder); withdraw with `execute` + `EXEC_FEE()` or tapeout.net |
 | 4 | **DeWEB hosting** (SiteRegistry, TapeKit gateway) | The static app is packaged for the circuit's container | `scripts/deweb-package.ts`, `scripts/deweb-publish.mjs`, `scripts/deweb-bind.mjs` | Published, https://1-2-397.tapekit.org/ (secondary mirror) |
 | 5 | **OKX Wallet** as the first-class wallet | Listed first and marked "Recommended on X Layer"; adds or switches to X Layer; "Get OKX Wallet" link | `web/src/lib/wallet.tsx` | Done (official provider-name doc not found; research §7) |
 | 6 | **Tx links that always resolve**: in-app receipt page `#/tx/<hash>` read from the RPC, plus OKLink; OKX explorer for addresses | Toasts, receipt timeline, payout target, container, judge steps | `web/src/config.ts`, `web/src/pages/TxPage.tsx` | Done; OKX and OKLink X Layer indexes were behind the chain on 19 Nov 2026 |
-| 7 | **Native USDC on X Layer** | The only token the mainnet escrow accepts; judge mode uses valueless DemoUSD | `contracts/deployments.json` | Token confirmed; escrow deploy pending |
+| 7 | **Native USDC on X Layer** | The only token the mainnet escrow accepts; judge mode uses valueless DemoUSD | `contracts/deployments.json` | Done; mainnet escrow holds native USDC `0xB6CEceAB302E2E4948951eE7843FC24E92933061` |
 
 How this maps to the five official judging criteria (https://web3.okx.com/xlayer/build-x-series):
 
